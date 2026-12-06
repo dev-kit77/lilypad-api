@@ -13,9 +13,6 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
-  rateLimit: {
-    enabled: false,
-  },
   plugins: [admin()],
   emailAndPassword: {
     enabled: true,
