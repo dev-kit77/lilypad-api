@@ -64,7 +64,7 @@ export const auth = betterAuth({
           typeof password !== "string" ||
           password.length < 8
         ) {
-          log.out(`Invalid password: ${password}`, "auth-controller");
+          log.out(`Invalid password length: ${password?.length}`, "auth-controller");
           throw new APIError("BAD_REQUEST", { code: "VALIDATION" });
         }
 
