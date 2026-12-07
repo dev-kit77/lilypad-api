@@ -21,20 +21,22 @@ export interface RateLimitResult {
  * Prefer proxy headers when present, otherwise use Bun's TCP peer
  */
 export const getClientIp = (request: Request, server?: RequestIpServer | null) => {
-    const xForwardedFor = request.headers.get('x-forwarded-for')
+  if (process.env.TRUST_PROXY === 'true') {
+  const cfConnectingIp = request.headers.get('cf-connecting-ip')
+  if (cfConnectingIp) {
+      return cfConnectingIp.trim()
+  }
+
+  const xRealIp = request.headers.get('x-real-ip')
+  if (xRealIp) {
+      return xRealIp.trim()
+  }
+
+  const xForwardedFor = request.headers.get('x-forwarded-for')
     if (xForwardedFor) {
-        return xForwardedFor.split(',')[0]?.trim() ?? 'unknown'
+        return xForwardedFor.split(',').toReversed()[0]?.trim() ?? 'unknown'
     }
-
-    const xRealIp = request.headers.get('x-real-ip')
-    if (xRealIp) {
-        return xRealIp.trim()
-    }
-
-    const cfConnectingIp = request.headers.get('cf-connecting-ip')
-    if (cfConnectingIp) {
-        return cfConnectingIp.trim()
-    }
+  }
 
     const peer = server?.requestIP?.(request)
     if (peer?.address) {

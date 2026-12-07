@@ -25,6 +25,7 @@ services:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-docker-secret-replace-in-production-min-32-chars}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
       BETTER_AUTH_TRUSTED_ORIGINS: ${BETTER_AUTH_TRUSTED_ORIGINS:-http://localhost:3000}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
       # Host integration tests: same value in your shell/.env when running `bun test`
       TEST_ADMIN_PROMOTE_SECRET: ${TEST_ADMIN_PROMOTE_SECRET:-lilypad-local-test-promote-only}
       # Redis-backed rate limiting (see src/app.ts). If omitted, app falls back to in-memory.

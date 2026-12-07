@@ -64,6 +64,7 @@ ENV POSTGRES_DB=lilypad
 ENV BETTER_AUTH_URL=http://localhost:3000
 ENV BETTER_AUTH_SECRET=dev-docker-secret-replace-in-production-min-32-chars
 ENV BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:3000
+ENV TRUST_PROXY=true
 # Integration tests (bun test): must match test/setup.ts; override or unset in real deployments.
 ENV TEST_ADMIN_PROMOTE_SECRET=lilypad-local-test-promote-only
 
