@@ -297,6 +297,14 @@ export const contentController = new Elysia()
         return { error: ERROR_CODES.INVALID_FIELD };
       }
 
+      const post = await prisma.post.findUnique({
+        where: { CUID: params.postId },
+      });
+      if (!post) {
+        set.status = 404;
+        return {error: ERROR_CODES.INVALID_ID}
+      }
+
       log.out(`Creating Report for ${params.postId}`, "user-controller");
       const report = await prisma.report.create({
         data: {
