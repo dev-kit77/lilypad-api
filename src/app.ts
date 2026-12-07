@@ -36,16 +36,12 @@ export const app = new Elysia()
   .onError(({ code, error, set }) => {
     //handle elysia errors
     switch (code) {
-      case 'INVALID_FILE_TYPE':
-      case 'PARSE':
-      set.status = 400;
-      log.err(
-        400,
-        `Failed to Parse JSON: ${error.message}`,
-        "app",
-      );
-      return { error: ERROR_CODES.INVALID_JSON };
-      case 'VALIDATION':
+      case "INVALID_FILE_TYPE":
+      case "PARSE":
+        set.status = 400;
+        log.err(400, `Failed to Parse JSON: ${error.message}`, "app");
+        return { error: ERROR_CODES.INVALID_JSON };
+      case "VALIDATION":
         set.status = 400;
         log.err(
           400,
@@ -53,13 +49,9 @@ export const app = new Elysia()
           "app",
         );
         return { error: ERROR_CODES.VALIDATION };
-      case 'NOT_FOUND':
+      case "NOT_FOUND":
         set.status = 404;
-        log.err(
-          404,
-          `Path Not Found: ${error.message}`,
-          "app",
-        );
+        log.err(404, `Path Not Found: ${error.message}`, "app");
         return { error: ERROR_CODES.INVALID_ID };
     }
 
@@ -68,42 +60,26 @@ export const app = new Elysia()
 
     //handle prisma error
     switch (pCode) {
-      case "P2000": set.status = 400;
-        log.err(
-          400,
-          `Field Too Long.`,
-          "app",
-          );
+      case "P2000":
+        set.status = 400;
+        log.err(400, `Field Too Long.`, "app");
         return { error: ERROR_CODES.INVALID_FIELD };
-      case "P2002": set.status = 409;
-        log.err(
-          409,
-          `Unique Constraint Violated.`,
-          "app",
-          );
+      case "P2002":
+        set.status = 409;
+        log.err(409, `Unique Constraint Violated.`, "app");
         return { error: ERROR_CODES.CONFLICT };
-      case "P2003": set.status = 409;
-        log.err(
-          409,
-          `Violated Foreien Key constraints.`,
-          "app",
-        );
+      case "P2003":
+        set.status = 409;
+        log.err(409, `Violated Foreien Key constraints.`, "app");
         return { error: ERROR_CODES.INVALID_ID };
-      case "P2025": set.status = 404;
-        log.err(
-          404,
-          `Not Found.`,
-          "app",
-          );
+      case "P2025":
+        set.status = 404;
+        log.err(404, `Not Found.`, "app");
         return { error: ERROR_CODES.INVALID_ID };
     }
 
     set.status = 500;
-    log.err(
-      500,
-      `Unknown Error.`,
-      "app",
-    );
+    log.err(500, `Unknown Error.`, "app");
     return { error: ERROR_CODES.INTERNAL_SERVER };
   })
   .onBeforeHandle(async ({ request, set }) => {

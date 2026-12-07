@@ -18,10 +18,7 @@ import {
   createTestAdmin,
   createTestPostReport,
 } from "./helpers/factory";
-import type {
-  ApiResponse,
-  FeedResponse,
-} from "./helpers/types";
+import type { ApiResponse, FeedResponse } from "./helpers/types";
 
 const base = () => apiBase();
 

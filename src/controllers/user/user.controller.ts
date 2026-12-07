@@ -376,7 +376,7 @@ export const userController = new Elysia()
           username: fetchedUser.profile!.name,
           bio: fetchedUser.profile!.bio,
           status: fetchedUser.profile!.status,
-          }
+        },
       };
     },
     {

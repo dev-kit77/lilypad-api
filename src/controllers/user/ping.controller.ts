@@ -7,6 +7,6 @@ export const pingController = new Elysia().get("/", async () => {
 
   log.out(`GET request at /`, "ping-controller");
   log.out(`Lilypad API uptime: ${uptime}`, "ping-controller");
-  
+
   return { ok: true, version: 0.21, uptime: uptime };
 });

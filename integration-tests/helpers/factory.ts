@@ -1,4 +1,10 @@
-import { signUp, signIn, fetchWithTimeout, apiBase, trackForCleanup } from "./http";
+import {
+  signUp,
+  signIn,
+  fetchWithTimeout,
+  apiBase,
+  trackForCleanup,
+} from "./http";
 import { promoteUserToAdminForTest } from "./http";
 import type { AuthSession } from "./http";
 
@@ -49,30 +55,30 @@ export async function signInTestUser(email: string): Promise<AuthSession> {
 }
 
 export async function createTestPost(cookie: string, content = "Test content") {
-  const res = await fetchWithTimeout(
-    `${apiBase()}/api/content/post`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Cookie: cookie,
-      },
-      body: JSON.stringify({
-        content,
-        locality: {
-          lat: Math.floor(Math.random() * 180 - 90),
-          lon: Math.floor(Math.random() * 360 - 180),
-        },
-      }),
+  const res = await fetchWithTimeout(`${apiBase()}/api/content/post`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookie,
     },
-  );
+    body: JSON.stringify({
+      content,
+      locality: {
+        lat: Math.floor(Math.random() * 180 - 90),
+        lon: Math.floor(Math.random() * 360 - 180),
+      },
+    }),
+  });
   if (!res.ok) {
     throw new Error(`createTestPost failed: ${res.status}`);
   }
   return (await res.json()) as { post: { id: string; content: string } };
 }
 
-export async function createTrackedTestPost(cookie: string, content = "Test content") {
+export async function createTrackedTestPost(
+  cookie: string,
+  content = "Test content",
+) {
   const result = await createTestPost(cookie, content);
   trackForCleanup({ type: "post", id: result.post.id, cookie });
   return result;
@@ -110,20 +116,17 @@ export async function createTestUserReport(
   reason = "Test reason",
   content = "Test content",
 ) {
-  const res = await fetchWithTimeout(
-    `${apiBase()}/api/user/${userId}/report`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Cookie: cookie,
-      },
-      body: JSON.stringify({
-        reason,
-        content,
-      }),
+  const res = await fetchWithTimeout(`${apiBase()}/api/user/${userId}/report`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: cookie,
     },
-  );
+    body: JSON.stringify({
+      reason,
+      content,
+    }),
+  });
   if (!res.ok) {
     throw new Error(`createTestUserReport failed: ${res.status}`);
   }

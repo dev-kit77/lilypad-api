@@ -7,7 +7,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { log } from "../log";
 
 export const auth = betterAuth({
-  appName:"lilypad-API",
+  appName: "lilypad-API",
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
   database: prismaAdapter(prisma, {
@@ -64,7 +64,10 @@ export const auth = betterAuth({
           typeof password !== "string" ||
           password.length < 8
         ) {
-          log.out(`Invalid password length: ${password?.length}`, "auth-controller");
+          log.out(
+            `Invalid password length: ${password?.length}`,
+            "auth-controller",
+          );
           throw new APIError("BAD_REQUEST", { code: "VALIDATION" });
         }
 

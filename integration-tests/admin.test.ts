@@ -17,8 +17,16 @@ describe("Admin endpoints", () => {
   beforeAll(async () => {
     targetSession = await createTestUser("target-test");
     adminSession = await createTestAdmin();
-    trackForCleanup({ type: "user", id: targetSession.userId, cookie: targetSession.cookie });
-    trackForCleanup({ type: "user", id: adminSession.userId, cookie: adminSession.cookie });
+    trackForCleanup({
+      type: "user",
+      id: targetSession.userId,
+      cookie: targetSession.cookie,
+    });
+    trackForCleanup({
+      type: "user",
+      id: adminSession.userId,
+      cookie: adminSession.cookie,
+    });
   });
 
   afterAll(async () => {
@@ -36,11 +44,14 @@ describe("Admin endpoints", () => {
 
   describe("PUT /api/user/:userId/special (unauthenticated)", () => {
     it("returns 401", async () => {
-      const res = await fetchWithTimeout(`${apiBase()}/api/user/some-id/special`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ active: true }),
-      });
+      const res = await fetchWithTimeout(
+        `${apiBase()}/api/user/some-id/special`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ active: true }),
+        },
+      );
       expect(res.status).toBe(401);
     });
   });
@@ -96,7 +107,11 @@ describe("Admin endpoints", () => {
 
     beforeAll(async () => {
       banTestSession = await createTestUser("bantest");
-      trackForCleanup({ type: "user", id: banTestSession.userId, cookie: banTestSession.cookie });
+      trackForCleanup({
+        type: "user",
+        id: banTestSession.userId,
+        cookie: banTestSession.cookie,
+      });
     });
 
     it("returns 200 when banning a user with a time-limited ban", async () => {
