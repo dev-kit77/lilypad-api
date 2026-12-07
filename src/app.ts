@@ -14,7 +14,9 @@ import {
   getClientIp,
   RATE_LIMIT_MAX_REQUESTS,
 } from "./service/rate-limit.service";
-import { log } from "../lib/log";
+import { err, log } from "../lib/log";
+import { ERROR_CODES } from "./models/error.models";
+import { prismaCode } from "../lib/prisma";
 
 const AUTH_ROUTE = "/auth/*";
 
@@ -32,21 +34,77 @@ export const app = new Elysia()
   .use(cors())
   .use(swagger())
   .onError(({ code, error, set }) => {
-    if (code === "VALIDATION") {
+    //handle elysia errors
+    switch (code) {
+      case 'INVALID_FILE_TYPE':
+      case 'PARSE':
       set.status = 400;
       log.err(
         400,
-        `Validation failed: ${error.all.map((e) => e.message).join(", ")}`,
+        `Failed to Parse JSON: ${error.message}`,
         "app",
       );
-      return {
-        message: "Validation failed",
-        fields: error.all.map((e) => ({
-          field: e.path.replace("/", ""),
-          message: e.message,
-        })),
-      };
+      return { error: ERROR_CODES.INVALID_JSON };
+      case 'VALIDATION':
+        set.status = 400;
+        log.err(
+          400,
+          `Validation failed: ${error.all.map((e) => e.message).join(", ")}`,
+          "app",
+        );
+        return { error: ERROR_CODES.VALIDATION };
+      case 'NOT_FOUND':
+        set.status = 404;
+        log.err(
+          404,
+          `Path Not Found: ${error.message}`,
+          "app",
+        );
+        return { error: ERROR_CODES.INVALID_ID };
     }
+
+    //get prisma code
+    const pCode = prismaCode(error);
+
+    //handle prisma error
+    switch (pCode) {
+      case "P2000": set.status = 400;
+        log.err(
+          400,
+          `Field Too Long.`,
+          "app",
+          );
+        return { error: ERROR_CODES.INVALID_FIELD };
+      case "P2002": set.status = 409;
+        log.err(
+          409,
+          `Unique Constraint Violated.`,
+          "app",
+          );
+        return { error: ERROR_CODES.CONFLICT };
+      case "P2003": set.status = 409;
+        log.err(
+          409,
+          `Violated Foreien Key constraints.`,
+          "app",
+        );
+        return { error: ERROR_CODES.INVALID_ID };
+      case "P2025": set.status = 404;
+        log.err(
+          404,
+          `Not Found.`,
+          "app",
+          );
+        return { error: ERROR_CODES.INVALID_ID };
+    }
+
+    set.status = 500;
+    log.err(
+      500,
+      `Unknown Error.`,
+      "app",
+    );
+    return { error: ERROR_CODES.INTERNAL_SERVER };
   })
   .onBeforeHandle(async ({ request, set }) => {
     // Rate limiting
