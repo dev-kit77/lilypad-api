@@ -189,7 +189,7 @@ describe("Admin endpoints", () => {
 
   describe("PUT /api/content/post/:postId/special (unauthenticated)", () => {
     it("returns 401", async () => {
-      const res = await fetch(`${apiBase()}/api/content/post/some-id/special`, {
+      const res = await fetchWithTimeout(`${apiBase()}/api/content/post/some-id/special`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ hidden: true }),
@@ -292,7 +292,7 @@ describe("Admin endpoints", () => {
 
   describe("GET /api/content/post/:postId/special (unauthenticated)", () => {
     it("returns 401", async () => {
-      const res = await fetch(`${apiBase()}/api/content/post/some-id/special`);
+      const res = await fetchWithTimeout(`${apiBase()}/api/content/post/some-id/special`);
       expect(res.status).toBe(401);
     });
   });

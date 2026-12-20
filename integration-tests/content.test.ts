@@ -111,7 +111,7 @@ describe("Content endpoints", () => {
 
   describe("PUT /api/content/post/:postId/upvote (unauthenticated)", () => {
     it("returns 401", async () => {
-      const res = await fetch(`${base()}/api/content/post/some-id/upvote`, {
+      const res = await fetchWithTimeout(`${base()}/api/content/post/some-id/upvote`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
       });
