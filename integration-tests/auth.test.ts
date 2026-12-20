@@ -280,27 +280,21 @@ describe("Auth endpoints", () => {
   describe("POST /api/auth/sign-out", () => {
     it("returns success when signed in user signs out", async () => {
       const session = await createTestUser("authsignout");
-      const res = await fetchWithTimeout(
-        `${apiBase()}/api/auth/sign-out`,
-        {
-          method: "POST",
-          headers: {
-            Cookie: session.cookie,
-          },
+      const res = await fetchWithTimeout(`${apiBase()}/api/auth/sign-out`, {
+        method: "POST",
+        headers: {
+          Cookie: session.cookie,
         },
-      );
+      });
       expect([200, 403]).toContain(res.status);
       await deleteCurrentUser(session.cookie);
     });
 
     it("returns success when not authenticated", async () => {
-      const res = await fetchWithTimeout(
-        `${apiBase()}/api/auth/sign-out`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-        },
-      );
+      const res = await fetchWithTimeout(`${apiBase()}/api/auth/sign-out`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
       expect([200, 403]).toContain(res.status);
     });
   });

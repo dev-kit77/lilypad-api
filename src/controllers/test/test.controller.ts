@@ -6,6 +6,7 @@ import { log } from "../../../lib/log";
  * POST /api/test/promote-admin — active only when TEST_ADMIN_PROMOTE_SECRET is set on the server.
  * Lets integration tests promote a user without host-side DB access (see docker-compose).
  */
+
 export const testController = new Elysia().post(
   "/test/promote-admin",
   async ({ body, request, set }) => {

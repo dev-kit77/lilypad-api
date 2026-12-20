@@ -61,7 +61,7 @@ export const contentController = new Elysia().use(authPlugin).get(
       include: {
         user: { include: { settings: true } },
         _count: { select: { upvotes: true, postReplies: true } },
-        upvotes: { where: {id: user.id }, select: { id: true } }
+        upvotes: { where: { id: user.id }, select: { id: true } },
       },
     });
 
@@ -70,8 +70,13 @@ export const contentController = new Elysia().use(authPlugin).get(
     const toItem = (post: (typeof posts)[number]) => ({
       id: post.CUID,
       content: post.content,
-      ...(!post.user.settings?.anon || user.id == post.userID ? { userID: post.userID } : {}),
-      username: !post.user.settings?.anon || user.id == post.userID ? post.user.name : "Anonymous",
+      ...(!post.user.settings?.anon || user.id == post.userID
+        ? { userID: post.userID }
+        : {}),
+      username:
+        !post.user.settings?.anon || user.id == post.userID
+          ? post.user.name
+          : "Anonymous",
       time: post.time,
       ...(post.updated ? { updated: post.updated } : {}),
       upvotes: post._count.upvotes,
@@ -85,10 +90,8 @@ export const contentController = new Elysia().use(authPlugin).get(
     const replyPosts = posts.filter((p) => p.replyingToID != null);
 
     return {
-      posts: rootPosts
-        .map(toItem)
-        .sort((a, b) => a.distanceKm - b.distanceKm),
-      replies: replyPosts.map(toItem)
+      posts: rootPosts.map(toItem).sort((a, b) => a.distanceKm - b.distanceKm),
+      replies: replyPosts.map(toItem),
     };
   },
   {

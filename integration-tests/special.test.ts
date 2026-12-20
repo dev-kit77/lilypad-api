@@ -25,9 +25,21 @@ describe("Special (Reports) endpoints", () => {
     reporterSession = await createTestUser("reporter");
     targetSession = await createTestUser("target-special");
     adminSession = await createTestAdmin();
-    trackForCleanup({ type: "user", id: reporterSession.userId, cookie: reporterSession.cookie });
-    trackForCleanup({ type: "user", id: targetSession.userId, cookie: targetSession.cookie });
-    trackForCleanup({ type: "user", id: adminSession.userId, cookie: adminSession.cookie });
+    trackForCleanup({
+      type: "user",
+      id: reporterSession.userId,
+      cookie: reporterSession.cookie,
+    });
+    trackForCleanup({
+      type: "user",
+      id: targetSession.userId,
+      cookie: targetSession.cookie,
+    });
+    trackForCleanup({
+      type: "user",
+      id: adminSession.userId,
+      cookie: adminSession.cookie,
+    });
 
     const reportRes = await createTestUserReport(
       reporterSession.cookie,
@@ -37,7 +49,11 @@ describe("Special (Reports) endpoints", () => {
     );
 
     createdReportId = reportRes.report.id;
-    trackForCleanup({ type: "report", id: createdReportId, cookie: adminSession.cookie });
+    trackForCleanup({
+      type: "report",
+      id: createdReportId,
+      cookie: adminSession.cookie,
+    });
   });
 
   afterAll(async () => {
@@ -46,9 +62,7 @@ describe("Special (Reports) endpoints", () => {
 
   describe("GET /api/special (unauthenticated)", () => {
     it("returns 401", async () => {
-      const res = await fetchWithTimeout(
-        `${apiBase()}/api/special`,
-      );
+      const res = await fetchWithTimeout(`${apiBase()}/api/special`);
       expect(res.status).toBe(401);
     });
   });

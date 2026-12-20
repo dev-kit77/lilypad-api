@@ -89,8 +89,7 @@ describe("User endpoints", () => {
       expect(body.user).toHaveProperty("settings");
 
       const settings = (body.user as Record<string, unknown>).settings as
-        | Record<string, unknown>
-        | undefined;
+        Record<string, unknown> | undefined;
       expect(settings).toHaveProperty("dark");
       expect(settings).toHaveProperty("anon");
       expect(settings).toHaveProperty("push");

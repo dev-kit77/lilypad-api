@@ -13,12 +13,24 @@ export function apiUrl(path: string): string {
   return `${apiBase()}/api${p}`;
 }
 
+function withTestClientIp(init?: RequestInit): RequestInit {
+  const headers = new Headers(init?.headers);
+  if (!headers.has("x-forwarded-for")) {
+    // Use a unique IP per request so tests don't share rate-limit buckets.
+    const a = Math.floor(Math.random() * 250) + 1;
+    const b = Math.floor(Math.random() * 250) + 1;
+    const c = Math.floor(Math.random() * 250) + 1;
+    headers.set("x-forwarded-for", `10.${a}.${b}.${c}`);
+  }
+  return { ...init, headers };
+}
+
 export function fetchWithTimeout(
   input: URL | Request | string,
   init?: RequestInit,
   timeout = DEFAULT_TIMEOUT_MS,
 ): Promise<Response> {
-  return fetch(input, { ...init, signal: AbortSignal.timeout(timeout) });
+  return fetch(input, { ...withTestClientIp(init), signal: AbortSignal.timeout(timeout) });
 }
 
 export interface AuthSession {
@@ -79,11 +91,7 @@ export function authedFetch(
     headers.set("Content-Type", "application/json");
   }
   headers.set("Cookie", cookie);
-  return fetch(apiUrl(path), {
-    ...init,
-    headers,
-    signal: AbortSignal.timeout(timeout),
-  });
+  return fetchWithTimeout(apiUrl(path), { ...init, headers }, timeout);
 }
 
 /** Deletes the signed-in user via DELETE /api/user (same DB path as the running API). */
