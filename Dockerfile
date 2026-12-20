@@ -6,7 +6,7 @@
 # Run:
 #   docker run --rm -p 3000:3000 -v lilypad-pg:/var/lib/postgresql/data lilypad
 #
-# Optional env: POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB, PORT, DATABASE_URL (overrides auto URL).
+# Optional env: POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB, API_PORT, DATABASE_URL (overrides auto URL).
 
 FROM debian:bookworm-slim
 
@@ -56,18 +56,11 @@ RUN sed -i 's/\r$//' /docker-entrypoint.sh && chmod +x /docker-entrypoint.sh
 
 ENV PGDATA=/var/lib/postgresql/data
 ENV NODE_ENV=production
-ENV PORT=3000
-ENV POSTGRES_USER=lilypad
-ENV POSTGRES_PASSWORD=lilypad
-ENV POSTGRES_DB=lilypad
-# Better Auth (required when NODE_ENV=production — override BETTER_AUTH_SECRET for real deploys)
-ENV BETTER_AUTH_URL=http://localhost:3000
-ENV BETTER_AUTH_SECRET=dev-docker-secret-replace-in-production-min-32-chars
-ENV BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:3000
+ENV API_PORT=3000
+ENV BASE_URL=http://localhost:3000
+ENV CORS_ORIGINS=http://localhost:3000
 ENV TRUST_PROXY=true
-# Integration tests (bun test): must match test/setup.ts; override or unset in real deployments.
-ENV TEST_ADMIN_PROMOTE_SECRET=lilypad-local-test-promote-only
 
-EXPOSE 3000 5432
+EXPOSE 3000
 
 ENTRYPOINT ["/docker-entrypoint.sh"]

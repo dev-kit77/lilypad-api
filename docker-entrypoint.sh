@@ -3,10 +3,16 @@
 set -e
 
 PGDATA="${PGDATA:-/var/lib/postgresql/data}"
-POSTGRES_USER="${POSTGRES_USER:-lilypad}"
-POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-lilypad}"
-POSTGRES_DB="${POSTGRES_DB:-lilypad}"
-PORT="${PORT:-3000}"
+
+if [ -z "$POSTGRES_USER" ] || [ -z "$POSTGRES_PASSWORD" ] || [ -z "$POSTGRES_DB" ]; then
+    echo "Missing Postgres Configuration"
+    exit 1
+fi
+
+if [ -z "$AUTH_SECRET" ] && [ "$NODE_ENV" = "production" ]; then
+    echo "Missing auth secret in production"
+    exit 1
+fi
 
 mkdir -p "$PGDATA"
 chown -R postgres:postgres "$PGDATA"
@@ -14,14 +20,6 @@ chown -R postgres:postgres "$PGDATA"
 if [ ! -f "$PGDATA/PG_VERSION" ]; then
   echo "Initializing PostgreSQL data directory..."
   gosu postgres initdb -D "$PGDATA" --encoding=UTF8 --locale=C
-  {
-    echo ""
-    echo "listen_addresses = '*'"
-  } >>"$PGDATA/postgresql.conf"
-  {
-    echo ""
-    echo "host all all 127.0.0.1/32 scram-sha-256"
-  } >>"$PGDATA/pg_hba.conf"
 fi
 
 cleanup() {
@@ -63,5 +61,5 @@ cd /app
 echo "Applying Prisma migrations..."
 bunx prisma migrate deploy
 
-echo "Starting API on port ${PORT}..."
+echo "Starting API on port 3000..."
 exec bun run ./src/index.ts

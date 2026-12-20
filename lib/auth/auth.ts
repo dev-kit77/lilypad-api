@@ -8,8 +8,8 @@ import { log } from "../log";
 
 export const auth = betterAuth({
   appName: "lilypad-API",
-  secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+  secret: process.env.AUTH_SECRET,
+  baseURL: process.env.BASE_URL ?? "http://localhost:3000",
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
@@ -17,8 +17,8 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
-  trustedOrigins: [
-    process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "http://localhost:3000",
+  trustedOrigins: process.env.CORS_ORIGINS?.split(',') ?? [
+     "http://localhost:3000"
   ],
   advanced: {
     database: {

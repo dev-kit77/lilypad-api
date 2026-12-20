@@ -4,40 +4,34 @@
 #   docker compose up --build
 #
 # API: http://localhost:${API_PORT:-3000}
-# Postgres is also exposed on ${POSTGRES_PORT:-5432} for local tools (optional).
 
 services:
-  lilypad:
-    build: .
-    depends_on:
-      - redis
-    ports:
-      - "${API_PORT:-3000}:3000"
-      - "${POSTGRES_PORT:-5432}:5432"
-    environment:
-      PORT: "3000"
-      POSTGRES_USER: ${POSTGRES_USER:-lilypad}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lilypad}
-      POSTGRES_DB: ${POSTGRES_DB:-lilypad}
-      PNAME: SERVER
-      LOGFILE: lilypad.log
-      # Required in production (NODE_ENV=production): non-default secret and public API URL
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-docker-secret-replace-in-production-min-32-chars}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
-      BETTER_AUTH_TRUSTED_ORIGINS: ${BETTER_AUTH_TRUSTED_ORIGINS:-http://localhost:3000}
-      TRUST_PROXY: ${TRUST_PROXY:-true}
-      # Host integration tests: same value in your shell/.env when running `bun test`
-      TEST_ADMIN_PROMOTE_SECRET: ${TEST_ADMIN_PROMOTE_SECRET:-lilypad-local-test-promote-only}
-      # Redis-backed rate limiting (see src/app.ts). If omitted, app falls back to in-memory.
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    healthcheck:
+        test: ["CMD", "redis-cli", "ping"]
+        interval: 5s
+        timeout: 3s
+        retries: 5
+
+  lilypad:
+    build: .
+    depends_on:
+      redis:
+        condition: service_healthy
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "${API_PORT:-3000}:3000"
+    env_file: .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: curl -f http://localhost:3000/api/
+      start_period: 60s
+      interval: 60s
+      timeout: 3s
+      retries: 5
 
 volumes:
   postgres_data:
