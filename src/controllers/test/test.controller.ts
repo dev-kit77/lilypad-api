@@ -1,7 +1,6 @@
 import { Elysia, t } from "elysia";
 import { prisma } from "../../../lib/prisma";
 import { log } from "../../../lib/log";
-import { isProduction } from "elysia/error";
 
 /**
  * POST /api/test/promote-admin — active only when TEST_ADMIN_PROMOTE_SECRET is set on the server.
@@ -15,7 +14,7 @@ export const testController = new Elysia().post(
 
     log.out(`Getting secret`, "test-controller");
     const secret = process.env.TEST_ADMIN_PROMOTE_SECRET?.trim();
-    if (!secret || isProduction) {
+    if (!secret) {
       set.status = 404;
       log.err(404, `Secret not set`, "test");
       return;
