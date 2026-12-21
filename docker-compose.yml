@@ -1,9 +1,20 @@
-# All-in-one: one image runs PostgreSQL 16 + PostGIS and the Bun API (multi-arch: amd64 + arm64).
-# PostGIS is enabled via CREATE EXTENSION in docker-entrypoint.sh before migrations.
+# Docker compose to build API Services, then manage the API container (multi-arch: amd64 + arm64).
+#
+# Compose creates three persistent services:
+# - Redis for rate limiting
+# - Postgres as a database built from a postgis image for geo plugin capabilities
+# - Lilypad as the main container running the API through Bun
+#
+# Compose also creates a temporary bootstrap service for prisma migrations
+# to initialize the database for the Prisma Client as part of the API
+#
+# To start the stack:
 #
 #   docker compose up --build
-#
-# API: http://localhost:${API_PORT:-3000}
+
+x-app-build: &app-build
+  context: .
+  dockerfile: containers/api/Dockerfile
 
 services:
   redis:
@@ -15,21 +26,56 @@ services:
         timeout: 3s
         retries: 5
 
+  postgres:
+    build:
+      context: ./containers/db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    restart: unless-stopped
+
+  migrate:
+    build:
+      <<: *app-build
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+    command: ["bun", "--bun", "run", "prisma", "migrate", "deploy"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
   lilypad:
-    build: .
+    build:
+      <<: *app-build
+      target: runtime
     depends_on:
       redis:
         condition: service_healthy
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "${API_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+      REDIS_URL: redis://redis:6379
     env_file: .env
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
     healthcheck:
-      test: curl -f http://localhost:3000/api/
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/"]
       start_period: 60s
-      interval: 60s
+      interval: 1m
       timeout: 3s
       retries: 5
 

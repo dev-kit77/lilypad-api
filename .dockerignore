@@ -15,3 +15,5 @@ out
 dist
 *.log
 test
+generated/
+*.old
