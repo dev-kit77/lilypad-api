@@ -11,7 +11,7 @@ export const authPlugin = new Elysia({ name: "better-auth" }).macro({
         const session = await auth.api.getSession({ headers });
         if (!session) {
           log.err(401, `Unauthorized: No session found`, "core");
-          return status(401);
+          return status(401, { error: ERROR_CODES.NO_SESSION });
         }
 
         const dbUser = await prisma.user.findUnique({
@@ -23,8 +23,8 @@ export const authPlugin = new Elysia({ name: "better-auth" }).macro({
         });
 
         if (!dbUser) {
-          log.err(401, `Unauthorised: Session user not found`, "core");
-          return status(401);
+          log.err(404, `Unauthorised: Session user not found`, "core");
+          return status(404, { error: ERROR_CODES.INVALID_USER });
         }
 
         const isBanned = dbUser.banned === true;
