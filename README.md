@@ -1,71 +1,87 @@
-# Lilypad Backend
+# Lilypad API
 
-This repo contains the backend infrastructure for Lilypad, our concept for an invite-only forum focused on micro-locality and fostering conversations among people in their immediate area. We used [Bun](https://bun.com), which is a fast all-in-one JavaScript runtime.
+This repo contains the REST API for Lilypad, a forum focused on micro-locality and fostering conversations among nearby users. A companion [Mobile Client](https://github.com/dev-kit77/lilypad-mobile) is in development alongside the API. 
+
+---
 
 ## API overview
 
-- **Authentication** is handled with [Better Auth](https://www.better-auth.com/), exposed under `/auth/*` alongside the REST API.
+- **Runtime** [Bun](https://bun.com) is used as a fast all-in-one JavaScript runtime to serve endpoints.
+- **Authentication** is handled with [Better Auth](https://www.better-auth.com/), mounted under `/api/auth/*` (Better Auth handler for `GET`/`POST`).
 - **Authorization** uses two roles: **user** (default) and **admin** (for moderation and admin-only routes).
-- The API exposes **CRUD-style operations** for core resources (for example users, posts, replies, votes, reports, and locality-aware feeds), with validation on inputs and structured error responses.
-- **Interactive documentation** is served at **`/swagger`** once the server is running.
-- **Rate limiting** is applied per client IP using a custom middleware, and counters are stored in **Redis** for a fast and efficient storage/retrieval
+- **Protected CRUD-style operations** are exposed by the API for core resources such as users, posts, replies, votes, reports, and locality-aware feeds, with validation on inputs and structured error responses.
+- **Interactive documentation** is served at **`/swagger`** when the server is not running in production
+- **Rate limiting** is applied per client IP using a custom middleware, and counters are stored in **Redis** for fast storage/retrieval.
 
-## Run options
+---
 
-You can run the backend in one of two ways:
+## Running the API
 
-1. **Standard local setup**: run Bun locally and connect to your own local PostgreSQL database with PostGIS enabled.
-2. **Docker setup**: run the app and database together with Docker Compose.
+A Docker Compose project is used to build the API Services and then manage the API container and is multi-arch: amd64 + arm64.
 
-## Option 1: Local Bun + local PostgreSQL (with PostGIS)
+Compose creates three persistent services:
+- **redis** - For storage of rate limiting counters.
+- **postgres** - [PostgreSQL](https://www.postgresql.org) install is a custom image based on the offical [postgres:16-trixie](https://hub.docker.com/layers/library/postgres/16-trixie/) Debian Trixie Image, with [PostGIS](https://postgis.net) then installed and initalized on the database as an extention. The custom image can be replaced with the official [postgis/postgis:16-3.7](https://hub.docker.com/layers/postgis/postgis/16-3.7/) image, but this image is only available for amd64 systems and breaks cross platform.
+- **lilypad** - The main API container based on the offical [oven/bun:1.4.5-slim](https://hub.docker.com/layers/oven/bun/1.4.5-slim/) Debian Trixie image, with production dependencies then installed and the API started
 
-### 1) Install dependencies
+Compose also creates a temporary bootstrap service **migrate** to apply prisma migrations to the database. This then allows the database to be used with the prisma client generated for use by the API.
 
-```bash
-bun install
+### Setup
+Compose requires a .env file to be present. [.env-example](.env-example) is provided as a base that can be copied and tweaked as a starting point. The example .env will allow the API to run without changes but is not recommended for security reasons. This basic guide assumes a standard shell setup.
+
+**Step 1:**
+
+Download the [Latest Release](https://github.com/dev-kit77/lilypad-api/releases/latest) from the GitHub Repo or clone the repository:
+
+```sh
+git clone https://github.com/dev-kit77/lilypad-api.git
 ```
 
-### 2) Start a local PostgreSQL instance and enable PostGIS
+Then navigate into the repository folder with:
 
-Create a database for the app, then enable the extension:
-
-```sql
-CREATE EXTENSION IF NOT EXISTS postgis;
+```sh
+cd lilypad-api
 ```
 
-### 3) Configure environment variables
+**Step 2:**
 
-Create `.env` from `.env-example` and set `DATABASE_URL` to your local Postgres instance.
+Copy the [.env-example](.env-example) into .env:
 
-### 4) Run the backend
-
-```bash
-bun run src/index.ts
+```sh
+cp .env-example .env
 ```
 
-### Optional: use `lilypad.sh` for guided local setup
+This creates a base .env file that you can now tweak before running the API if you wish.
 
-If you prefer, you can run the helper script instead of doing each setup step manually:
+**Step 3:**
 
-```bash
-./lilypad.sh
+This step is _optional_ but highly recommended if you plan on publicly exposing the API.
+Generate an auth secret to be used with Better Auth, for example Better Auth recommends as a minimum:
+
+```sh
+openssl rand -base64 32
 ```
 
-In a nutshell, this script:
+The output should should then be copied into .env in the place of `AUTH_SECRET`:
 
-- reads and validates your `.env` values (including `ENVIROMENT` and `DATABASE_URL`)
-- checks PostgreSQL connectivity (when tooling is available)
-- installs dependencies
-- runs Prisma migration flow and Prisma client generation
-- prepends `CREATE EXTENSION IF NOT EXISTS postgis;` into generated migration SQL
-- optionally starts the API at the end
+```sh
+AUTH_SECRET={replace-with-generated-secret}
+```
 
-## Option 2: Docker Compose
+Secret values must be at least 32 characters and generated with high entropy for true security.
 
-### 1) Build and start the stack
+**Step 4:**
 
-```bash
+Start the Docker stack with:
+
+```sh
 docker compose up --build
 ```
 
-This is a ready-to-go, cross-platform setup that starts both the Bun API and PostgreSQL.
+This is a ready-to-go, cross-platform setup that starts the PostgreSQL Database with Prisma migrations applied, Redis and Bun API services.
+
+---
+
+## API Endpoint Documentation
+
+This can be found in the separate [API Endpoints](API-endpoints.md) file. The documentation can also be accessed through the /swagger implementation in a development enviroment.
