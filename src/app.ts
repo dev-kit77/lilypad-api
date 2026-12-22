@@ -19,6 +19,7 @@ import { ERROR_CODES } from "./models/error.models";
 import { prismaCode } from "../lib/prisma";
 
 const AUTH_ROUTE = "/auth/*";
+const PRODUCTION = process.env.NODE_ENV?.toLowerCase().trim() === "production";
 
 const betterAuthView = (context: Context) => {
   const BETTER_AUTH_ACCEPT_METHODS = ["POST", "GET"];
@@ -32,7 +33,6 @@ const betterAuthView = (context: Context) => {
 
 export const app = new Elysia()
   .use(cors())
-  .use(swagger())
   .onError(({ code, error, set }) => {
     //handle elysia errors
     switch (code) {
@@ -116,5 +116,6 @@ export const app = new Elysia()
       .use(specialController)
       .use(contentController)
       .use(adminController)
-      .use(testController),
-  );
+      .use(!PRODUCTION ? testController : (app) => app)
+  )
+  .use(!PRODUCTION ? swagger() : (app) => app);
